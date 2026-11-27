@@ -9,3 +9,6 @@ __pycache__/
 *.pyc
 .DS_Store
 Thumbs.db
+
+# Exception : les builds WebGL de Unity (dossier "Build") sont envoyés sur Git.
+!games/tempoctopus-web/Build/
