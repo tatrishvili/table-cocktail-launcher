@@ -2,3 +2,6 @@
 *.ttf binary
 *.png binary
 *.mp4 binary
+*.unityweb binary
+*.wasm binary
+*.data binary

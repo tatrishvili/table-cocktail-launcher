@@ -182,6 +182,21 @@ Unity WebGL : dans *Player Settings → Publishing Settings*, mettre *Compressio
 ou **Disabled** (Brotli ne marche pas en `http://localhost`). Sur WebGL, `Application.Quit()` ne fait
 rien : maintenir le joystick 3 s (lanceur) ou appeler `Table.backToMenu()` en JavaScript.
 
+### TempOctopus en version web (WebGL)
+
+Le menu propose deux TempOctopus : **TempOctopus** (build Windows, téléchargé par `installer-jeux.bat`)
+et **TempOctopus (web)** (build WebGL, rangé directement dans `games/tempoctopus-web/` :
+`lancer.bat` le récupère avec `git pull`, rien à installer).
+
+Refaire le build web, dans le projet Unity TempOctopus :
+
+1. Menu **TempOctopus → Build WebGL** (script `Assets/TempOctopus/Editor/WebGLBuilder.cs`,
+   modèle plein écran `Assets/WebGLTemplates/TableCocktail/`).
+2. Copier le contenu de `Builds/WebGL/` (`index.html` et `Build/`) dans `games/tempoctopus-web/`
+   de ce dépôt, puis commit et push.
+
+Le build est en Gzip avec décompression dans le navigateur : il marche sur n'importe quel serveur.
+
 ### Vidéo de démo
 
 Déposer une vidéo `web/attract.mp4` : elle tourne en boucle quand personne n'utilise le menu.
