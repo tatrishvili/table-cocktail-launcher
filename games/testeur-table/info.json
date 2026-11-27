@@ -1,0 +1,10 @@
+{
+  "title": "Testeur de la table",
+  "description": "Vérifie que les 12 boutons et le joystick de la table répondent bien. Chaque bouton s'allume quand on appuie dessus.",
+  "authors": "MMI Reims",
+  "players": "1 à 4",
+  "color": "#1aa3c0",
+  "order": 90,
+  "type": "web",
+  "web": "index.html"
+}

@@ -1,0 +1,11 @@
+# Builds des jeux : trop lourds pour git, téléchargés par installer-jeux.bat
+games/*/build/
+*.zip
+
+# Profil du navigateur en mode kiosque
+.browser-profile/
+
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

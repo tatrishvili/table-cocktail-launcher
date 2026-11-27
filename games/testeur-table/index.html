@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Testeur de la table</title>
+<style>
+  @font-face { font-family: 'Archivo Black'; src: url('/fonts/ArchivoBlack-400.ttf'); }
+  @font-face { font-family: 'Outfit'; src: url('/fonts/Outfit-600.ttf'); font-weight: 600; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1b1630; color: #f6f2ff; font-family: 'Outfit', sans-serif; font-weight: 600; cursor: none; }
+  .seat { position: fixed; left: 50%; top: 50%; display: flex; flex-direction: column; align-items: center; gap: 1.2vmin; }
+  .seat .row { display: flex; gap: 3vmin; }
+  .seat .label { font-size: 2.4vmin; color: #b99cf5; letter-spacing: .1em; text-transform: uppercase; }
+  .btn { width: 10vmin; height: 10vmin; border-radius: 50%; display: grid; place-items: center; font-family: 'Archivo Black', sans-serif; font-size: 3vmin; border: .6vmin solid var(--c); color: var(--c); transition: background .05s, transform .05s; }
+  .btn.on { background: var(--c); color: #1b1630; transform: scale(1.12); }
+  .red { --c: #ff7a68; } .blue { --c: #1aa3c0; }
+  #center { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; }
+  #joy { width: 16vmin; height: 16vmin; margin: 0 auto 2vmin; border-radius: 50%; border: .6vmin solid #f5b930; display: grid; place-items: center; font-size: 2.2vmin; color: #f5b930; background: conic-gradient(#f5b930 var(--p, 0%), transparent 0); }
+  #joy span { background: #1b1630; border-radius: 50%; width: 80%; height: 80%; display: grid; place-items: center; }
+  #center h1 { font-family: 'Archivo Black', sans-serif; font-weight: 400; margin: 0; font-size: 4vmin; color: #8b5cf6; }
+  #center p { margin: 1vmin 0 0; font-size: 2.2vmin; color: #b99cf5; }
+</style>
+</head>
+<body>
+<div id="center">
+  <div id="joy"><span>JOYSTICK</span></div>
+  <h1>Testeur de la table</h1>
+  <p id="pad">Aucune manette détectée : appuie sur un bouton</p>
+  <p>Maintiens le joystick 2 s pour revenir au menu</p>
+</div>
+<script src="/table.js"></script>
+<script>
+  const HOLD = 2;   // secondes
+  const dist = Math.min(innerWidth, innerHeight) * 0.36;
+  const pos = { bottom: [0, dist], left: [-dist, 0], top: [0, -dist], right: [dist, 0] };
+  const els = [];
+  Table.SEATS.forEach((seat, s) => {
+    const div = document.createElement('div');
+    div.className = 'seat';
+    const [x, y] = pos[seat];
+    // Les rangées gauche/droite sont plus loin : l'écran est plus large que haut.
+    const dx = seat === 'left' || seat === 'right' ? x * 1.5 : x;
+    div.style.transform = `translate(-50%, -50%) translate(${dx}px, ${y}px) rotate(${Table.READING_ROTATION[seat]}deg)`;
+    const color = Table.isRed(seat) ? 'red' : 'blue';
+    div.innerHTML = `<div class="row">${[0, 1, 2].map((slot) => `<div class="btn ${color}" id="b${s * 3 + slot}">B${s * 3 + slot}</div>`).join('')}</div>
+      <div class="label">joueur ${({ bottom: 'du bas', left: 'de gauche', top: 'du haut', right: 'de droite' })[seat]}</div>`;
+    document.body.appendChild(div);
+  });
+  Table.on('down', (b) => document.getElementById('b' + b).classList.add('on'));
+  Table.on('up', (b) => document.getElementById('b' + b).classList.remove('on'));
+
+  let held = 0, last = performance.now(), quitting = false;
+  function tick(now) {
+    const dt = (now - last) / 1000; last = now;
+    held = Table.joystickHeld ? held + dt : 0;
+    document.getElementById('joy').style.setProperty('--p', Math.min(100, held / HOLD * 100) + '%');
+    if (held >= HOLD && !quitting) { quitting = true; Table.backToMenu(); }
+    document.getElementById('pad').textContent = Table.gamepadConnected ? 'Table (manette USB) détectée' : 'Aucune manette détectée : clavier 1 2 3 · Q W E · 7 8 9 · U I O · Retour arrière';
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+</script>
+</body>
+</html>

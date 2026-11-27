@@ -1,0 +1,12 @@
+{
+  "title": "TempOctopus",
+  "description": "Jeu de rythme pour 4 joueurs autour de la pieuvre : appuie sur tes boutons en rythme, marque des points et envoie des cartes malus aux autres.",
+  "authors": "Équipe TempOctopus · MMI Reims",
+  "players": "1 à 4",
+  "year": 2026,
+  "color": "#8b5cf6",
+  "order": 1,
+  "type": "exe",
+  "exe": "build/TempOctopus.exe",
+  "download": "https://github.com/tatrishvili/TempOctopus/releases/latest/download/TempOctopus-windows.zip"
+}

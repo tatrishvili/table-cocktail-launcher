@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Le serveur retrouve la fenêtre du menu grâce à ce titre : ne pas le changer. -->
+  <title>Table Cocktail</title>
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="loading">
+  <div id="bg" aria-hidden="true"></div>
+
+  <!-- Bandeaux sur les 4 côtés, chacun tourné vers sa place : tout le monde lit le jeu choisi. -->
+  <div class="edge" data-seat="bottom"></div>
+  <div class="edge" data-seat="left"></div>
+  <div class="edge" data-seat="top"></div>
+  <div class="edge" data-seat="right"></div>
+
+  <!-- Panneau central, tourné vers le dernier joueur qui a appuyé sur un bouton. -->
+  <main id="stage">
+    <header class="stage-head">
+      <span class="brand">Table Cocktail <b>·</b> MMI Reims</span>
+      <span id="counter"></span>
+    </header>
+    <div id="carousel"></div>
+    <section id="details">
+      <h1 id="title"></h1>
+      <p id="meta"></p>
+      <p id="description"></p>
+      <p id="warning"></p>
+    </section>
+    <div id="dots"></div>
+
+    <div id="running" class="panel">
+      <p class="kicker">Partie en cours</p>
+      <h2 id="running-title"></h2>
+      <p>Maintiens le joystick pour revenir au menu.</p>
+    </div>
+    <div id="empty" class="panel">
+      <h2>Aucun jeu</h2>
+      <p>Ajoute un dossier dans <code>games/</code> avec un <code>info.json</code>.</p>
+    </div>
+    <div id="toast"></div>
+  </main>
+
+  <video id="attract-video" muted loop playsinline></video>
+  <iframe id="webgame" title="Jeu" allow="autoplay; fullscreen; gamepad"></iframe>
+
+  <script src="table.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
