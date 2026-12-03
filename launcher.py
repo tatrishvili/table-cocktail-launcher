@@ -361,6 +361,7 @@ class Runner:
     def _watch(self):
         prev_state = None
         held = 0.0
+        last_push = -1.0
         last = time.monotonic()
         while True:
             time.sleep(0.05)
@@ -382,8 +383,10 @@ class Runner:
                 if self.process and self.process.poll() is not None:
                     self._stop_locked("quit")
                     continue
-                # Maintien du joystick : retour forcé au menu.
-                held = held + dt if pushed else 0.0
+                # Maintien du joystick : retour forcé au menu (une coupure < 0,3 s est tolérée).
+                if pushed:
+                    last_push = now
+                held = held + dt if now - last_push < 0.3 else 0.0
                 if held >= float(self.cfg.get("holdSeconds", 3)):
                     held = 0.0
                     self._stop_locked("hold")

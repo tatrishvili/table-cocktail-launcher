@@ -48,10 +48,12 @@
   Table.on('down', (b) => document.getElementById('b' + b).classList.add('on'));
   Table.on('up', (b) => document.getElementById('b' + b).classList.remove('on'));
 
-  let held = 0, last = performance.now(), quitting = false;
+  let held = 0, last = performance.now(), lastHome = 0, quitting = false;
   function tick(now) {
     const dt = (now - last) / 1000; last = now;
-    held = Table.joystickHeld ? held + dt : 0;
+    if (Table.joystickHeld) lastHome = now;
+    // Une coupure de moins de 0,3 s (axe qui clignote sous Firefox) ne remet pas le compteur à zéro.
+    held = now - lastHome < 300 ? held + dt : 0;
     document.getElementById('joy').style.setProperty('--p', Math.min(100, held / HOLD * 100) + '%');
     if (held >= HOLD && !quitting) { quitting = true; Table.backToMenu(); }
     document.getElementById('pad').textContent = Table.gamepadConnected ? 'Table (manette USB) détectée' : 'Aucune manette détectée : clavier 1 2 3 · Q W E · 7 8 9 · U I O · Retour arrière';

@@ -259,10 +259,34 @@
   }
 
   // Sans serveur : la page surveille elle-même la partie web.
+  // La table est lue aussi depuis l'iframe du jeu (c'est elle qui a le focus pendant la partie).
+  let lastHomeAt = 0;
+  let framePadSig = '';
+  function readFramePads() {
+    try {
+      const pads = frame.contentWindow.navigator.getGamepads();
+      let home = false;
+      let sig = '';
+      for (const p of pads) {
+        if (!p) continue;
+        if (p.axes.length && p.axes[0] < -0.5) home = true;
+        sig += p.buttons.map((b) => (b.pressed ? 1 : 0)).join('') + p.axes.map((a) => Math.round(a * 2)).join(',');
+      }
+      return { home, sig };
+    } catch (e) {
+      return { home: false, sig: framePadSig };
+    }
+  }
+
   setInterval(() => {
     if (serverMode || mode !== 'web') return;
     const now = performance.now();
-    holdTime = (Table.joystickHeld || frameJoy) ? holdTime + 0.1 : 0;
+    const pads = readFramePads();
+    if (pads.sig !== framePadSig) { framePadSig = pads.sig; gameActivity = now; }
+    if (Table.joystickHeld || frameJoy || pads.home) lastHomeAt = now;
+    // Bouton Home maintenu. Une coupure de moins de 0,3 s ne remet pas le compteur à zéro :
+    // certains navigateurs (Firefox) font clignoter l'axe pendant l'appui.
+    holdTime = now - lastHomeAt < 300 ? holdTime + 0.1 : 0;
     if (holdTime >= cfg.holdSeconds) { backToMenu('hold'); return; }
     const last = Math.max(gameActivity, Table.lastInput);
     if (cfg.idleSeconds > 0 && now - last > cfg.idleSeconds * 1000) backToMenu('idle');
