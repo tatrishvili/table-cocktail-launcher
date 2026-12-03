@@ -18,6 +18,8 @@
   #joy span { background: #1b1630; border-radius: 50%; width: 80%; height: 80%; display: grid; place-items: center; }
   #center h1 { font-family: 'Archivo Black', sans-serif; font-weight: 400; margin: 0; font-size: 4vmin; color: #8b5cf6; }
   #center p { margin: 1vmin 0 0; font-size: 2.2vmin; color: #b99cf5; }
+  /* diagnostic : ce que le navigateur reçoit vraiment de la table */
+  #diag { margin: 2vmin auto 0; padding: 1.2vmin 2vmin; max-width: 60vmin; border-radius: 1.5vmin; background: rgba(0,0,0,.35); font: 600 1.8vmin/1.5 ui-monospace, Consolas, monospace; color: #f6f2ff; text-align: left; white-space: pre-wrap; }
 </style>
 </head>
 <body>
@@ -26,6 +28,7 @@
   <h1>Testeur de la table</h1>
   <p id="pad">Aucune manette détectée : appuie sur un bouton</p>
   <p>Maintiens le joystick 2 s pour revenir au menu</p>
+  <div id="diag">Diagnostic : appuie sur un bouton de la table…</div>
 </div>
 <script src="../../web/table.js"></script>
 <script>
@@ -57,7 +60,26 @@
     document.getElementById('joy').style.setProperty('--p', Math.min(100, held / HOLD * 100) + '%');
     if (held >= HOLD && !quitting) { quitting = true; Table.backToMenu(); }
     document.getElementById('pad').textContent = Table.gamepadConnected ? 'Table (manette USB) détectée' : 'Aucune manette détectée : clavier 1 2 3 · Q W E · 7 8 9 · U I O · Retour arrière';
+    diagnostic();
     requestAnimationFrame(tick);
+  }
+
+  // Diagnostic brut, pour comprendre un problème de boutons : nom de l'appareil, type de
+  // correspondance (« standard » = le navigateur réordonne les boutons), boutons et axes reçus.
+  let lastDiag = '';
+  function diagnostic() {
+    const pads = [...(navigator.getGamepads ? navigator.getGamepads() : [])].filter(Boolean);
+    let txt;
+    if (!pads.length) txt = 'Diagnostic : aucune manette vue par le navigateur.\nAppuie sur un bouton de la table (la page doit être au premier plan).';
+    else txt = pads.map((p) => {
+      const down = p.buttons.map((b, i) => (b.pressed ? i : -1)).filter((i) => i >= 0);
+      return `Manette ${p.index} : ${p.id}\n` +
+        `Correspondance : ${p.mapping || '(aucune)'} · ${p.buttons.length} boutons · ${p.axes.length} axes\n` +
+        `Boutons appuyés : ${down.length ? down.join(', ') : '—'}\n` +
+        `Axes : ${p.axes.map((a) => a.toFixed(2)).join('  ')}`;
+    }).join('\n\n');
+    txt += `\nNavigateur : ${navigator.userAgent.match(/(Edg|Chrome|Firefox)\/[\d.]+/)?.[0] || navigator.userAgent}`;
+    if (txt !== lastDiag) { document.getElementById('diag').textContent = txt; lastDiag = txt; }
   }
   requestAnimationFrame(tick);
 </script>
