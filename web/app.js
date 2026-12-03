@@ -260,7 +260,7 @@
 
   // Sans serveur : la page surveille elle-même la partie web.
   // La table est lue aussi depuis l'iframe du jeu (c'est elle qui a le focus pendant la partie).
-  let lastHomeAt = 0;
+  let lastHomeAt = -Infinity;
   let framePadSig = '';
   function readFramePads() {
     try {

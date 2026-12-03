@@ -48,7 +48,7 @@
   Table.on('down', (b) => document.getElementById('b' + b).classList.add('on'));
   Table.on('up', (b) => document.getElementById('b' + b).classList.remove('on'));
 
-  let held = 0, last = performance.now(), lastHome = 0, quitting = false;
+  let held = 0, last = performance.now(), lastHome = -Infinity, quitting = false;
   function tick(now) {
     const dt = (now - last) / 1000; last = now;
     if (Table.joystickHeld) lastHome = now;
