@@ -1,7 +1,26 @@
 # Table Cocktail Launcher
 
 Menu de jeux pour la **table cocktail MMI Reims** : un écran posé à plat, 4 joueurs autour
-(bas, gauche, haut, droite), 3 boutons chacun (B0 à B11) et un joystick de façade.
+(bas, gauche, haut, droite), 3 boutons chacun (B0 à B11) et un bouton Home (joystick de façade).
+
+## ▶ Jouer sur la table : rien à installer
+
+Sur le PC de la table, connecté à internet :
+
+1. Ouvrir **Chrome** ou **Edge** sur **<https://tatrishvili.github.io/table-cocktail-launcher/>**
+2. Appuyer sur **F11** (plein écran).
+3. Appuyer une fois sur n'importe quel bouton de la table (le navigateur ne voit la table qu'après un premier appui).
+
+Aucun dossier, aucun fichier à copier sur le PC de la table. Les nouvelles versions arrivent toutes seules
+après chaque `git push` (recharger la page avec **F5**).
+
+Dans le menu : bouton de **gauche** = jeu précédent, **milieu** = jouer, **droite** = jeu suivant.
+Pendant un jeu : **maintenir le bouton Home 3 s** = retour au menu.
+Pour vérifier la table, lancer d'abord **Testeur de la table** : chaque bouton s'allume à la place de son joueur.
+
+---
+
+## Présentation
 
 Inspiré de [anatidae-arcade](https://github.com/XariusExcl/anatidae-arcade), adapté à la table :
 
@@ -30,7 +49,7 @@ Chaque joueur utilise **ses** 3 boutons, de gauche à droite vu depuis sa place 
 | gauche (slot 0)   | jeu précédent   |
 | milieu (slot 1)   | **jouer**       |
 | droite (slot 2)   | jeu suivant     |
-| joystick poussé   | jouer           |
+| Home (joystick)   | jouer           |
 
 Clavier de secours (le même que le Table Cocktail Toolkit, positions physiques donc AZERTY aussi) :
 
@@ -40,13 +59,13 @@ Clavier de secours (le même que le Table Cocktail Toolkit, positions physiques 
 | gauche  | B3 B4 B5  | `Q` `W` `E` (`A` `Z` `E` en AZERTY) |
 | haut    | B6 B7 B8  | `7` `8` `9`                 |
 | droite  | B9 B10 B11| `U` `I` `O`                 |
-| joystick|           | `Retour arrière`            |
+| Home    | axe 0 = -1| `Retour arrière`            |
 
 Sur un PC normal, `←` `Entrée` `→` marchent aussi (joueur du bas).
 
-**Pendant une partie**, maintenir le joystick ramène au menu :
-les jeux Unity avec le Table Cocktail Toolkit se ferment eux-mêmes au bout de 2 s ;
-pour les autres, le lanceur ferme le jeu au bout de 3 s.
+**Pendant une partie**, maintenir le bouton Home (le joystick de façade, vu comme l'axe 0 à -1) ramène au menu :
+les jeux Unity avec le Table Cocktail Toolkit reviennent eux-mêmes au bout de 2 s ;
+pour les autres, le menu les arrête au bout de 3 s.
 
 ---
 
@@ -89,8 +108,9 @@ python launcher.py --no-browser
 Puis ouvrir <http://localhost:3000>. Sans `--no-browser`, le lanceur ouvre Chrome (ou Edge) en plein écran
 (mode kiosque) : `Alt+F4` pour en sortir.
 
-Le jeu TempOctopus apparaît « À INSTALLER » tant que son build n'est pas téléchargé (voir plus bas).
-Le **Testeur de la table** (jeu web inclus) marche tout de suite : il allume chaque bouton pressé.
+Avec ce serveur, le menu montre aussi la version Windows de TempOctopus : elle apparaît « À INSTALLER »
+tant que son build n'est pas téléchargé (`installer-jeux.bat`, voir plus bas).
+**TempOctopus (web)** et le **Testeur de la table** marchent tout de suite.
 
 ---
 
