@@ -1,0 +1,46 @@
+[
+  {
+    "id": "tempoctopus",
+    "title": "TempOctopus",
+    "description": "Jeu de rythme pour 4 joueurs autour de la pieuvre : appuie sur tes boutons en rythme, marque des points et envoie des cartes malus aux autres.",
+    "authors": "Équipe TempOctopus · MMI Reims",
+    "players": "1 à 4",
+    "year": 2026,
+    "color": "#8b5cf6",
+    "order": 1,
+    "type": "exe",
+    "thumbnail": "../games/tempoctopus/thumbnail.png",
+    "installed": true,
+    "download": true
+  },
+  {
+    "id": "tempoctopus-web",
+    "title": "TempOctopus (web)",
+    "description": "Version navigateur (WebGL) de TempOctopus : jeu de rythme pour 4 joueurs autour de la pieuvre. Appuie sur tes boutons en rythme, marque des points et envoie des cartes malus aux autres.",
+    "authors": "Équipe TempOctopus · MMI Reims",
+    "players": "1 à 4",
+    "year": 2026,
+    "color": "#8b5cf6",
+    "order": 2,
+    "type": "web",
+    "thumbnail": "../games/tempoctopus-web/thumbnail.png",
+    "installed": true,
+    "download": false,
+    "url": "../games/tempoctopus-web/index.html"
+  },
+  {
+    "id": "testeur-table",
+    "title": "Testeur de la table",
+    "description": "Vérifie que les 12 boutons et le joystick de la table répondent bien. Chaque bouton s'allume quand on appuie dessus.",
+    "authors": "MMI Reims",
+    "players": "1 à 4",
+    "year": "",
+    "color": "#1aa3c0",
+    "order": 90,
+    "type": "web",
+    "thumbnail": "../games/testeur-table/thumbnail.svg",
+    "installed": true,
+    "download": false,
+    "url": "../games/testeur-table/index.html"
+  }
+]

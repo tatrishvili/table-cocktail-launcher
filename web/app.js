@@ -2,6 +2,11 @@
  * Menu de la table cocktail.
  * Chaque joueur navigue avec ses 3 boutons : gauche = jeu précédent, milieu = jouer, droite = jeu suivant.
  * Le panneau central se tourne vers le dernier joueur qui a appuyé ; les 4 bandeaux restent lisibles par tous.
+ *
+ * Deux façons de l'utiliser :
+ *  - site web (GitHub Pages ou n'importe quel hébergement) : jeux web seulement, rien à installer ;
+ *    la page gère elle-même le retour au menu (joystick maintenu, inactivité).
+ *  - avec le serveur launcher.py (lancer.bat) : jeux web + jeux Windows (.exe).
  */
 (() => {
   'use strict';
@@ -30,7 +35,8 @@
   let seat = 'bottom';
   let angle = 0;
   let mode = 'menu';            // menu | launching | exe | web
-  let cfg = { menuIdleSeconds: 60, holdSeconds: 3, hasAttractVideo: false };
+  let serverMode = false;       // true si launcher.py répond (api/...)
+  let cfg = { menuIdleSeconds: 60, idleSeconds: 180, holdSeconds: 3, hasAttractVideo: false };
   let attract = false;
   let attractTimer = null;
   let attractSeat = 0;
@@ -38,13 +44,20 @@
   let ignoreUntil = 0;
   let joyBlocked = false;
   let S = 800;
+  const pageLoaded = Date.now();
+
+  // Partie web en cours (mode site web) : activité et joystick vus dans l'iframe du jeu.
+  let gameActivity = 0;
+  let frameJoy = false;
+  let holdTime = 0;
 
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   async function api(path, data) {
-    const r = await fetch(path, data === undefined ? {} : {
+    const r = await fetch(path, data === undefined ? { cache: 'no-store' } : {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data),
     });
+    if (!(r.headers.get('content-type') || '').includes('json')) throw new Error(`${path} : ${r.status}`);
     return r.json();
   }
 
@@ -170,10 +183,15 @@
     const g = games[sel];
     if (!g) return;
     if (!g.installed) { toast('Pas installé : lance installer-jeux.bat'); return; }
+    if (!serverMode) {
+      if (g.type === 'web') { toast(`Lancement de ${g.title}…`); startWeb(g.url); }
+      else toast('Jeu Windows : seulement avec lancer.bat');
+      return;
+    }
     mode = 'launching';
     toast(`Lancement de ${g.title}…`);
     try {
-      const r = await api('/api/launch', { id: g.id });
+      const r = await api('api/launch', { id: g.id });
       if (!r.ok) { mode = 'menu'; toast(r.error || 'Lancement impossible'); return; }
       if (r.type === 'web') startWeb(r.url); else startExe(g);
     } catch (e) {
@@ -190,8 +208,23 @@
 
   function startWeb(url) {
     mode = 'web';
+    gameActivity = performance.now();
+    holdTime = 0;
+    frameJoy = false;
     body.classList.add('web');
-    frame.onload = () => { try { frame.contentWindow.focus(); } catch (e) { /* autre origine */ } };
+    frame.onload = () => {
+      try {
+        const w = frame.contentWindow;
+        if (w.location.href === 'about:blank') return;
+        // Le clavier va dans l'iframe : on l'écoute pour le retour au menu et l'inactivité.
+        const active = () => { gameActivity = performance.now(); };
+        for (const t of ['keydown', 'pointerdown', 'touchstart']) w.addEventListener(t, active, true);
+        w.addEventListener('keydown', (e) => { if (e.code === 'Backspace') frameJoy = true; }, true);
+        w.addEventListener('keyup', (e) => { if (e.code === 'Backspace') frameJoy = false; }, true);
+        w.addEventListener('blur', () => { frameJoy = false; });
+        w.focus();
+      } catch (e) { /* jeu sur un autre site : pas d'accès à son clavier */ }
+    };
     frame.src = url;
     frame.focus();
   }
@@ -201,6 +234,7 @@
     mode = 'menu';
     body.classList.remove('running', 'web');
     frame.src = 'about:blank';
+    frameJoy = false;
     window.focus();
     lastInput = performance.now();
     ignoreUntil = lastInput + 1500;   // les joueurs appuient encore sur leurs boutons
@@ -209,9 +243,10 @@
     await loadGames();
   }
 
+  // Avec le serveur : il dit quand le jeu est fini (.exe fermé, joystick maintenu, inactivité).
   async function pollStatus() {
     try {
-      const s = await api('/api/status');
+      const s = await api('api/status');
       if (s.running && mode === 'menu') {
         // Page rechargée pendant une partie : on se remet dans le bon état.
         const g = games.find((x) => x.id === s.running);
@@ -223,11 +258,21 @@
     setTimeout(pollStatus, 500);
   }
 
+  // Sans serveur : la page surveille elle-même la partie web.
+  setInterval(() => {
+    if (serverMode || mode !== 'web') return;
+    const now = performance.now();
+    holdTime = (Table.joystickHeld || frameJoy) ? holdTime + 0.1 : 0;
+    if (holdTime >= cfg.holdSeconds) { backToMenu('hold'); return; }
+    const last = Math.max(gameActivity, Table.lastInput);
+    if (cfg.idleSeconds > 0 && now - last > cfg.idleSeconds * 1000) backToMenu('idle');
+  }, 100);
+
   // Un jeu web peut demander le retour au menu : Table.backToMenu() ou postMessage('launcher:quit').
   window.addEventListener('message', (e) => {
     const d = e.data;
     if (d === 'launcher:quit' || (d && d.type === 'launcher:quit')) {
-      api('/api/quit', { reason: 'game' }).catch(() => {});
+      if (serverMode) api('api/quit', { reason: 'game' }).catch(() => {});
       backToMenu('game');
     }
   });
@@ -235,6 +280,8 @@
   // ---------------------------------------------------------------- mode démo (attract)
 
   function startAttract() {
+    // Site web : on recharge de temps en temps pour récupérer les nouvelles versions des jeux.
+    if (!serverMode && Date.now() - pageLoaded > 60 * 60 * 1000) { location.reload(); return; }
     attract = true;
     body.classList.add('attract');
     if (cfg.hasAttractVideo) { video.currentTime = 0; video.play().catch(() => {}); }
@@ -289,11 +336,19 @@
 
   // ---------------------------------------------------------------- démarrage
 
+  async function fetchGames() {
+    if (serverMode) return api('api/games');
+    // Site web : liste écrite par « python launcher.py --index » ; seulement les jeux web.
+    const list = await api('../games/games.json');
+    return list.filter((g) => g.type === 'web');
+  }
+
   async function loadGames() {
     const currentId = games[sel] && games[sel].id;
     try {
-      games = await api('/api/games');
+      games = await fetchGames();
     } catch (e) {
+      console.error(e);
       games = [];
     }
     const i = games.findIndex((g) => g.id === currentId);
@@ -319,13 +374,21 @@
 
   async function start() {
     bubbles();
-    try { cfg = Object.assign(cfg, await api('/api/config')); } catch (e) { /* valeurs par défaut */ }
+    try {
+      cfg = Object.assign(cfg, await api('api/config'));
+      serverMode = true;
+    } catch (e) {
+      // Pas de serveur : réglages de config.json (à la racine du dépôt), sinon valeurs par défaut.
+      try { cfg = Object.assign(cfg, await api('../config.json')); } catch (e2) { /* défauts */ }
+      const r = await fetch('attract.mp4', { method: 'HEAD' }).catch(() => null);
+      cfg.hasAttractVideo = !!(r && r.ok);
+    }
     if (cfg.hasAttractVideo) { video.src = 'attract.mp4'; body.classList.add('has-video'); }
     await loadGames();
     layout();
     addEventListener('resize', layout);
     body.classList.remove('loading');
-    pollStatus();
+    if (serverMode) pollStatus();
   }
 
   start();

@@ -110,19 +110,32 @@ def load_games():
         }
         if isinstance(game["authors"], list):
             game["authors"] = ", ".join(game["authors"])
+        # Chemins relatifs à la page du menu (web/index.html) : marchent avec ce serveur
+        # (menu servi à la racine) comme sur GitHub Pages (menu dans /web/).
         for name in THUMBNAILS:
             if (folder / name).exists():
-                game["thumbnail"] = f"/games/{gid}/{name}"
+                game["thumbnail"] = f"../games/{gid}/{name}"
                 break
         if kind == "exe":
             exe = info.get("exe")
             game["installed"] = bool(exe) and (folder / exe).is_file()
         else:
             entry = info.get("web", "index.html")
-            game["url"] = f"/games/{gid}/{entry}"
+            game["url"] = f"../games/{gid}/{entry}"
             game["installed"] = (folder / entry).is_file()
         games.append(game)
     games.sort(key=lambda g: (g["order"], g["title"].lower()))
+    return games
+
+
+def write_index():
+    """Écrit games/games.json : la liste des jeux pour le menu en version site web (sans serveur)."""
+    games = load_games()
+    path = GAMES / "games.json"
+    text = json.dumps(games, ensure_ascii=False, indent=2) + "\n"
+    if not path.exists() or path.read_text(encoding="utf-8") != text:
+        path.write_text(text, encoding="utf-8")
+        log(f"games/games.json mis à jour ({len(games)} jeux) : pense à le commit")
     return games
 
 
@@ -413,6 +426,8 @@ def make_handler(runner: Runner, cfg):
             parts = [p for p in path.replace("\\", "/").split("/") if p not in ("", ".", "..")]
             if parts and parts[0] == "games":
                 base, parts = GAMES, parts[1:]
+            elif parts and parts[0] == "web":   # même chemins que sur GitHub Pages
+                base, parts = WEB, parts[1:]
             else:
                 base = WEB
             return str(base.joinpath(*parts)) if parts else str(base)
@@ -576,6 +591,7 @@ def main():
     parser.add_argument("--port", type=int, help="port du serveur (3000 par défaut)")
     parser.add_argument("--install", action="store_true", help="télécharger les jeux manquants puis quitter")
     parser.add_argument("--update", action="store_true", help="re-télécharger tous les jeux puis quitter")
+    parser.add_argument("--index", action="store_true", help="écrire games/games.json (menu en site web) puis quitter")
     args = parser.parse_args()
     for stream in (sys.stdout, sys.stderr):
         try:
@@ -586,12 +602,26 @@ def main():
     if args.install or args.update:
         install_games(force=args.update)
         return
+    if args.index:
+        write_index()
+        return
+    write_index()
 
     cfg = load_config()
     if args.port:
         cfg["port"] = args.port
+    class Server(ThreadingHTTPServer):
+        # Sous Windows, SO_REUSEADDR laisserait deux lanceurs écouter le même port.
+        allow_reuse_address = not IS_WINDOWS
+        daemon_threads = True
+
+    try:
+        server = Server(("127.0.0.1", int(cfg["port"])), make_handler(None, cfg))
+    except OSError:
+        log(f"le port {cfg['port']} est déjà utilisé : le lanceur tourne sans doute déjà.")
+        sys.exit(1)
     runner = Runner(cfg)
-    server = ThreadingHTTPServer(("127.0.0.1", int(cfg["port"])), make_handler(runner, cfg))
+    server.RequestHandlerClass = make_handler(runner, cfg)
     url = f"http://localhost:{cfg['port']}/"
     log(f"menu sur {url}  ({len(load_games())} jeux)  -  Ctrl+C pour arrêter")
     if not IS_WINDOWS:

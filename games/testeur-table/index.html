@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <title>Testeur de la table</title>
 <style>
-  @font-face { font-family: 'Archivo Black'; src: url('/fonts/ArchivoBlack-400.ttf'); }
-  @font-face { font-family: 'Outfit'; src: url('/fonts/Outfit-600.ttf'); font-weight: 600; }
+  @font-face { font-family: 'Archivo Black'; src: url('../../web/fonts/ArchivoBlack-400.ttf'); }
+  @font-face { font-family: 'Outfit'; src: url('../../web/fonts/Outfit-600.ttf'); font-weight: 600; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: #1b1630; color: #f6f2ff; font-family: 'Outfit', sans-serif; font-weight: 600; cursor: none; }
   .seat { position: fixed; left: 50%; top: 50%; display: flex; flex-direction: column; align-items: center; gap: 1.2vmin; }
   .seat .row { display: flex; gap: 3vmin; }
@@ -27,7 +27,7 @@
   <p id="pad">Aucune manette détectée : appuie sur un bouton</p>
   <p>Maintiens le joystick 2 s pour revenir au menu</p>
 </div>
-<script src="/table.js"></script>
+<script src="../../web/table.js"></script>
 <script>
   const HOLD = 2;   // secondes
   const dist = Math.min(innerWidth, innerHeight) * 0.36;

@@ -8,11 +8,16 @@ Inspiré de [anatidae-arcade](https://github.com/XariusExcl/anatidae-arcade), ad
 - **lisible des 4 côtés** : un bandeau par côté, tourné vers sa place, affiche le jeu choisi ;
   le panneau central se tourne vers le dernier joueur qui a appuyé sur un bouton ;
 - **navigation avec les boutons de la table** (ou le clavier de secours du Table Cocktail Toolkit) ;
-- lance des jeux **Windows (.exe)** et des jeux **web (WebGL / HTML)** ;
 - **retour au menu** : le jeu se ferme, *ou* on maintient le joystick, *ou* personne ne joue pendant 3 min ;
 - **mode démo** quand personne n'utilise le menu (vidéo `web/attract.mp4` si elle existe).
 
-Rien à installer à part **Python 3** (aucune bibliothèque) et **Chrome** ou **Edge**.
+Deux façons de l'utiliser :
+
+| | **Site web** (recommandé) | **Avec serveur** (`lancer.bat`) |
+|---|---|---|
+| Sur la table | ouvrir **<https://tatrishvili.github.io/table-cocktail-launcher/>** | installer Python, lancer `lancer.bat` |
+| Jeux | web (WebGL / HTML) | web **et** Windows (`.exe`) |
+| Mises à jour | automatiques (push sur GitHub) | `git pull` au démarrage |
 
 ---
 
@@ -45,7 +50,35 @@ pour les autres, le lanceur ferme le jeu au bout de 3 s.
 
 ---
 
+## Sur la table : version site web (rien à installer)
+
+Le menu et les jeux web sont publiés par **GitHub Pages** :
+**<https://tatrishvili.github.io/table-cocktail-launcher/>**
+
+1. Sur le PC de la table, ouvrir ce lien dans **Chrome** ou **Edge**.
+2. Appuyer sur **F11** pour le plein écran.
+3. Appuyer une première fois sur un bouton de la table : le navigateur ne « voit » la table qu'après un premier appui.
+
+C'est tout. Pour lancer le menu automatiquement au démarrage de Windows, faire un raccourci vers :
+`"C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk https://tatrishvili.github.io/table-cocktail-launcher/`
+et le mettre dans le dossier `shell:startup` (`Win + R`, taper `shell:startup`).
+`--kiosk` = plein écran sans barres ; `Alt + F4` pour fermer.
+
+Le site se met à jour tout seul à chaque `git push` (une à deux minutes plus tard) ; le menu se recharge
+de lui-même quand il est resté inactif plus d'une heure.
+
+**Activer GitHub Pages (une seule fois)** : sur GitHub, dépôt `table-cocktail-launcher` →
+*Settings* → *Pages* → *Build and deployment* : *Source* = **Deploy from a branch**,
+*Branch* = **main**, dossier **/ (root)** → *Save*.
+
+Dans cette version, les jeux Windows (`.exe`) ne sont pas proposés (un site web ne peut pas lancer de programme),
+et le retour au menu (joystick maintenu 3 s, 3 min sans action) est géré par la page du menu.
+
+---
+
 ## Essayer sur son PC
+
+Ouvrir directement `index.html` ne marche pas (le navigateur bloque les jeux en `file://`) : il faut un petit serveur.
 
 ```powershell
 git clone https://github.com/tatrishvili/table-cocktail-launcher.git
@@ -61,9 +94,9 @@ Le **Testeur de la table** (jeu web inclus) marche tout de suite : il allume cha
 
 ---
 
-## Installer sur le PC de la table (Windows)
+## Sur la table : version avec serveur (pour les jeux Windows)
 
-Tout passe par GitHub : pas besoin de clé USB.
+Seulement si l'on veut aussi les jeux `.exe`. Tout passe par GitHub : pas besoin de clé USB.
 
 1. **Installer Python 3** : <https://www.python.org/downloads/> (cocher *Add python.exe to PATH*)
    ou dans un terminal `winget install Python.Python.3.12`.
@@ -110,6 +143,19 @@ games/
     thumbnail.png    image 16:9 (aussi .jpg, .webp, .svg)
     build/           le jeu (pas envoyé sur Git, voir plus bas)
 ```
+
+**Important pour la version site web** : après avoir ajouté, retiré ou modifié un jeu, mettre à jour
+la liste des jeux puis l'envoyer sur GitHub :
+
+```powershell
+python launcher.py --index
+git add -A
+git commit -m "ajout de mon jeu"
+git push
+```
+
+(`--index` écrit `games/games.json`, la liste que lit le menu sur GitHub Pages.
+`lancer.bat` la met aussi à jour à chaque démarrage.)
 
 ### `info.json`
 
