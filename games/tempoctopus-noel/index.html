@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <title>TempOctopus</title>
+  <!-- Modèle WebGL plein écran pour la table cocktail MMI (lanceur table-cocktail-launcher). -->
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #1b1630; cursor: none; }
+    #unity-canvas { display: block; width: 100%; height: 100%; background: #1b1630; outline: none; }
+    #loading { position: fixed; inset: 0; display: grid; place-items: center; color: #b99cf5; font: 700 4vmin system-ui, sans-serif; letter-spacing: .05em; }
+    #bar { width: 40vmin; height: 1.2vmin; margin-top: 2vmin; border-radius: 1vmin; background: #2c1458; overflow: hidden; }
+    #fill { width: 0; height: 100%; background: #8b5cf6; transition: width .2s; }
+  </style>
+</head>
+<body>
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
+  <div id="loading"><div>TempOctopus<div id="bar"><div id="fill"></div></div></div></div>
+  <script>
+    var canvas = document.getElementById('unity-canvas');
+    var config = {
+      arguments: [],
+      dataUrl: "Build/WebGL.data.unityweb",
+      frameworkUrl: "Build/WebGL.framework.js.unityweb",
+      codeUrl: "Build/WebGL.wasm.unityweb",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "DefaultCompany",
+      productName: "TempOctopus",
+      productVersion: "0.1.0",
+      matchWebGLToCanvasSize: true,
+    };
+    var script = document.createElement('script');
+    script.src = "Build/WebGL.loader.js";
+    script.onload = function () {
+      createUnityInstance(canvas, config, function (p) {
+        document.getElementById('fill').style.width = (100 * p) + '%';
+      }).then(function (instance) {
+        window.unityInstance = instance;
+        document.getElementById('loading').remove();
+        canvas.focus();
+      }).catch(function (message) {
+        document.getElementById('loading').textContent = message;
+      });
+    };
+    document.body.appendChild(script);
+  </script>
+</body>
+</html>
